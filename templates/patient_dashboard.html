@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Patient Dashboard — MediBook</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--navy:#0F1E3C;--blue:#2563EB;--green:#16A34A;--yellow:#D97706;--red:#DC2626;--gray:#64748B;--lgray:#F1F5F9;--border:#E2E8F0;--white:#fff;--bg:#F8FAFC;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:#1E293B;}
+    header{background:linear-gradient(135deg,var(--navy),#1e3a8a);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-family:'Playfair Display',serif;font-size:1.3rem;color:white;}
+    .logo span{color:#93C5FD;}
+    .user-info{display:flex;align-items:center;gap:14px;}
+    .user-name{color:rgba(255,255,255,0.8);font-size:0.88rem;}
+    .logout-btn{padding:7px 16px;background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);border-radius:8px;font-size:0.82rem;text-decoration:none;transition:background 0.2s;}
+    .logout-btn:hover{background:rgba(255,255,255,0.2);}
+    .container{max-width:1100px;margin:0 auto;padding:28px 20px;}
+    .welcome{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--navy);margin-bottom:6px;}
+    .welcome-sub{color:var(--gray);font-size:0.9rem;margin-bottom:24px;}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+    .stat-card{background:white;border-radius:14px;padding:16px 20px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;box-shadow:0 2px 6px rgba(0,0,0,0.04);}
+    .stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .stat-label{font-size:0.72rem;color:var(--gray);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;}
+    .stat-val{font-size:1.4rem;font-weight:700;color:var(--navy);}
+    .grid2{display:grid;grid-template-columns:1fr 1.4fr;gap:22px;}
+    .section-card{background:white;border-radius:18px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04);}
+    .card-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+    .card-header h2{font-size:1rem;font-weight:700;color:var(--navy);}
+    .card-body{padding:16px 22px;}
+    .doctor-item{padding:14px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:10px;transition:border-color 0.2s,transform 0.2s;}
+    .doctor-item:hover{border-color:var(--blue);transform:translateX(4px);}
+    .doc-name{font-weight:700;color:var(--navy);font-size:0.92rem;margin-bottom:3px;}
+    .doc-spec{font-size:0.8rem;color:var(--blue);margin-bottom:4px;}
+    .doc-meta{display:flex;gap:10px;margin-bottom:10px;}
+    .doc-tag{font-size:0.72rem;padding:3px 9px;border-radius:50px;background:var(--lgray);color:var(--gray);font-weight:600;}
+    .btn-book{padding:8px 18px;background:linear-gradient(135deg,var(--blue),var(--navy));color:white;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-block;transition:transform 0.15s;}
+    .btn-book:hover{transform:translateY(-2px);}
+    .appt-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+    .appt-row:last-child{border-bottom:none;}
+    .appt-date{background:var(--navy);color:white;border-radius:10px;padding:8px 12px;text-align:center;flex-shrink:0;}
+    .appt-day{font-size:1.1rem;font-weight:700;line-height:1;}
+    .appt-mon{font-size:0.68rem;opacity:0.7;text-transform:uppercase;}
+    .appt-info{flex:1;}
+    .appt-doctor{font-weight:700;font-size:0.88rem;color:var(--navy);}
+    .appt-time{font-size:0.78rem;color:var(--gray);}
+    .status-badge{font-size:0.72rem;font-weight:700;padding:4px 10px;border-radius:50px;}
+    .s-Pending{background:#FEF3C7;color:#B45309;}
+    .s-Confirmed{background:#DCFCE7;color:var(--green);}
+    .s-Completed{background:#EFF6FF;color:var(--blue);}
+    .s-Cancelled{background:#FEF2F2;color:var(--red);}
+    .btn-cancel{padding:5px 12px;background:#FEF2F2;color:var(--red);border:1px solid #FECACA;border-radius:7px;font-size:0.72rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;text-decoration:none;}
+    .empty{text-align:center;padding:30px;color:var(--gray);font-size:0.88rem;}
+    @media(max-width:768px){.grid2{grid-template-columns:1fr;}.stats-row{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">🏥 Medi<span>Book</span></div>
+  <div class="user-info">
+    <span class="user-name">👤 {{ user.name }} (Patient)</span>
+    <a href="/logout" class="logout-btn">Logout</a>
+  </div>
+</header>
+<div class="container">
+  <div class="welcome">Welcome back, {{ user.name.split()[0] }}! 👋</div>
+  <div class="welcome-sub">Book appointments with our experienced doctors</div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon" style="background:#EFF6FF">📋</div><div><div class="stat-label">Total</div><div class="stat-val">{{ stats.total }}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#FEF3C7">⏳</div><div><div class="stat-label">Pending</div><div class="stat-val" style="color:#D97706">{{ stats.pending }}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#DCFCE7">✅</div><div><div class="stat-label">Confirmed</div><div class="stat-val" style="color:var(--green)">{{ stats.confirmed }}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#DBEAFE">🏁</div><div><div class="stat-label">Completed</div><div class="stat-val" style="color:var(--blue)">{{ stats.completed }}</div></div></div>
+  </div>
+  <div class="grid2">
+    <!-- Doctors List -->
+    <div class="section-card">
+      <div class="card-header"><h2>👨‍⚕️ Available Doctors</h2></div>
+      <div class="card-body">
+        {% for doc in doctors %}
+        <div class="doctor-item">
+          <div class="doc-name">{{ doc.name }}</div>
+          <div class="doc-spec">{{ doc.specialization }}</div>
+          <div class="doc-meta">
+            <span class="doc-tag">💼 {{ doc.experience }}</span>
+            <span class="doc-tag">💰 ₹{{ doc.fee }}</span>
+          </div>
+          <a href="/book/{{ doc.id }}" class="btn-book">Book Appointment</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <!-- Appointments -->
+    <div class="section-card">
+      <div class="card-header"><h2>📅 My Appointments</h2></div>
+      <div class="card-body">
+        {% if appointments %}
+          {% for a in appointments %}
+          <div class="appt-row">
+            <div class="appt-date">
+              <div class="appt-day">{{ a.date.split('-')[2] }}</div>
+              <div class="appt-mon">{{ a.date[5:7] }}/{{ a.date[:4] }}</div>
+            </div>
+            <div class="appt-info">
+              <div class="appt-doctor">{{ a.doctor_name }}</div>
+              <div class="appt-time">{{ a.specialization }} · {{ a.time_slot }}</div>
+            </div>
+            <span class="status-badge s-{{ a.status }}">{{ a.status }}</span>
+            {% if a.status in ['Pending','Confirmed'] %}
+            <a href="/cancel/{{ a.id }}" class="btn-cancel" onclick="return confirm('Cancel this appointment?')">Cancel</a>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty">📭 No appointments yet.<br/>Book one from the doctors list!</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

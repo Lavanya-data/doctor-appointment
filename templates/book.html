@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Book Appointment — MediBook</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#0F1E3C,#1e3a8a);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .card{background:white;border-radius:24px;padding:36px;width:100%;max-width:500px;box-shadow:0 24px 60px rgba(0,0,0,0.3);}
+    .back{color:#2563EB;text-decoration:none;font-size:0.85rem;display:inline-block;margin-bottom:20px;}
+    .doc-info{background:#F8FAFC;border-radius:14px;padding:16px;margin-bottom:24px;border:1px solid #E2E8F0;}
+    .doc-name{font-size:1.1rem;font-weight:700;color:#0F1E3C;margin-bottom:4px;}
+    .doc-spec{color:#2563EB;font-size:0.85rem;margin-bottom:6px;}
+    .doc-tags{display:flex;gap:8px;}
+    .doc-tag{font-size:0.72rem;padding:3px 10px;border-radius:50px;background:#EFF6FF;color:#2563EB;font-weight:600;}
+    .form-group{margin-bottom:16px;}
+    .form-group label{display:block;font-size:0.78rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+    .form-group input,.form-group textarea{width:100%;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:0.9rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+    .form-group input:focus,.form-group textarea:focus{border-color:#2563EB;}
+    .form-group textarea{height:80px;resize:none;}
+    .time-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+    .time-slot{padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;text-align:center;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s;background:white;color:#1E293B;}
+    .time-slot:hover:not(.booked){border-color:#2563EB;background:#EFF6FF;color:#2563EB;}
+    .time-slot.selected{border-color:#2563EB;background:#2563EB;color:white;}
+    .time-slot.booked{background:#F1F5F9;color:#94A3B8;cursor:not-allowed;text-decoration:line-through;}
+    .btn-book{width:100%;padding:13px;background:linear-gradient(135deg,#2563EB,#0F1E3C);color:white;border:none;border-radius:12px;font-size:0.95rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:8px;}
+    .error{background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;border-radius:10px;padding:10px 14px;font-size:0.85rem;margin-bottom:14px;}
+    input[name="time_slot"]{display:none;}
+  </style>
+</head>
+<body>
+<div class="card">
+  <a href="/dashboard" class="back">← Back to Dashboard</a>
+  <div class="doc-info">
+    <div class="doc-name">{{ doctor.name }}</div>
+    <div class="doc-spec">{{ doctor.specialization }}</div>
+    <div class="doc-tags">
+      <span class="doc-tag">💼 {{ doctor.experience }}</span>
+      <span class="doc-tag">💰 ₹{{ doctor.fee }}</span>
+    </div>
+  </div>
+  {% if error %}<div class="error">⚠️ {{ error }}</div>{% endif %}
+  <form method="POST" action="/book/{{ doctor.id }}">
+    <div class="form-group">
+      <label>Appointment Date</label>
+      <input type="date" name="date" id="dateInput" min="{{ today }}" required
+             onchange="loadSlots(this.value)"/>
+    </div>
+    <div class="form-group">
+      <label>Select Time Slot</label>
+      <input type="hidden" name="time_slot" id="selectedSlot" required/>
+      <div class="time-grid" id="timeGrid">
+        {% for slot in time_slots %}
+        <div class="time-slot {% if slot in booked_slots %}booked{% endif %}"
+             onclick="selectSlot(this, '{{ slot }}', {{ 'true' if slot in booked_slots else 'false' }})">
+          {{ slot }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Reason for Visit</label>
+      <textarea name="reason" placeholder="Briefly describe your symptoms or reason..."></textarea>
+    </div>
+    <button class="btn-book" type="submit">✅ Confirm Booking</button>
+  </form>
+</div>
+<script>
+  function selectSlot(el, slot, isBooked) {
+    if (isBooked) return;
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('selectedSlot').value = slot;
+  }
+</script>
+</body>
+</html>

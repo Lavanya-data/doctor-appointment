@@ -1,0 +1,87 @@
+<!-- DOCTOR DASHBOARD -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Doctor Dashboard — MediBook</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--navy:#0F1E3C;--blue:#2563EB;--green:#16A34A;--yellow:#D97706;--red:#DC2626;--gray:#64748B;--lgray:#F1F5F9;--border:#E2E8F0;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:#F8FAFC;color:#1E293B;}
+    header{background:linear-gradient(135deg,#064E3B,#065F46);padding:16px 32px;display:flex;justify-content:space-between;align-items:center;}
+    .logo{font-family:'Playfair Display',serif;font-size:1.3rem;color:white;}
+    .logout-btn{padding:7px 16px;background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2);border-radius:8px;font-size:0.82rem;text-decoration:none;}
+    .container{max-width:1100px;margin:0 auto;padding:28px 20px;}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+    .stat-card{background:white;border-radius:14px;padding:16px 20px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+    .stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+    .stat-label{font-size:0.72rem;color:var(--gray);text-transform:uppercase;margin-bottom:2px;}
+    .stat-val{font-size:1.4rem;font-weight:700;color:var(--navy);}
+    .section-card{background:white;border-radius:18px;border:1px solid var(--border);overflow:hidden;margin-bottom:20px;}
+    .card-header{padding:16px 22px;background:#065F46;color:white;display:flex;justify-content:space-between;align-items:center;}
+    .card-header h2{font-size:1rem;font-weight:700;}
+    table{width:100%;border-collapse:collapse;}
+    th{padding:11px 16px;background:var(--lgray);font-size:0.75rem;font-weight:700;color:var(--gray);text-transform:uppercase;text-align:left;}
+    td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:0.88rem;}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:#f8fafc;}
+    .status-badge{font-size:0.72rem;font-weight:700;padding:4px 10px;border-radius:50px;}
+    .s-Pending{background:#FEF3C7;color:#B45309;}
+    .s-Confirmed{background:#DCFCE7;color:var(--green);}
+    .s-Completed{background:#EFF6FF;color:var(--blue);}
+    .s-Cancelled{background:#FEF2F2;color:var(--red);}
+    .action-links{display:flex;gap:6px;}
+    .act-link{padding:5px 11px;border-radius:7px;font-size:0.72rem;font-weight:700;text-decoration:none;transition:opacity 0.2s;}
+    .act-link:hover{opacity:0.8;}
+    .ac-confirm{background:#DCFCE7;color:var(--green);}
+    .ac-complete{background:#EFF6FF;color:var(--blue);}
+    .ac-cancel{background:#FEF2F2;color:var(--red);}
+    .today-badge{background:#FEF3C7;color:#B45309;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:50px;margin-left:8px;}
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">🏥 MediBook — Doctor Portal</div>
+  <div style="display:flex;align-items:center;gap:14px">
+    <span style="color:rgba(255,255,255,0.7);font-size:0.85rem">👨‍⚕️ {{ user.name }}</span>
+    <a href="/logout" class="logout-btn">Logout</a>
+  </div>
+</header>
+<div class="container">
+  <div style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--navy);margin-bottom:6px">Good day, Dr. {{ user.name.split()[-1] }}! 👨‍⚕️</div>
+  <div style="color:var(--gray);font-size:0.88rem;margin-bottom:22px">{{ doctor.specialization }} · {{ doctor.experience }}</div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon" style="background:#DCFCE7">📋</div><div><div class="stat-label">Total</div><div class="stat-val">{{ stats.total }}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#FEF3C7">📅</div><div><div class="stat-label">Today</div><div class="stat-val" style="color:#D97706">{{ stats.today }}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#FEF3C7">⏳</div><div><div class="stat-label">Pending</div><div class="stat-val" style="color:#D97706">{{ stats.pending }}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#DCFCE7">✅</div><div><div class="stat-label">Confirmed</div><div class="stat-val" style="color:var(--green)">{{ stats.confirmed }}</div></div></div>
+  </div>
+  <div class="section-card">
+    <div class="card-header"><h2>📅 All Appointments</h2></div>
+    <table>
+      <thead><tr><th>Patient</th><th>Phone</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td><b>{{ a.patient_name }}</b></td>
+          <td>{{ a.patient_phone or '—' }}</td>
+          <td>{{ a.date }}{% if a.date==today %}<span class="today-badge">TODAY</span>{% endif %}</td>
+          <td>{{ a.time_slot }}</td>
+          <td>{{ a.reason or '—' }}</td>
+          <td><span class="status-badge s-{{ a.status }}">{{ a.status }}</span></td>
+          <td>
+            <div class="action-links">
+              {% if a.status=='Pending' %}<a href="/update-appointment/{{ a.id }}/Confirmed" class="act-link ac-confirm">✅ Confirm</a>{% endif %}
+              {% if a.status=='Confirmed' %}<a href="/update-appointment/{{ a.id }}/Completed" class="act-link ac-complete">🏁 Done</a>{% endif %}
+              {% if a.status in ['Pending','Confirmed'] %}<a href="/update-appointment/{{ a.id }}/Cancelled" class="act-link ac-cancel">❌ Cancel</a>{% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
